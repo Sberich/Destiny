@@ -3972,15 +3972,16 @@
 
     .vault-modal-badge {
       display: inline-block;
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1.3px;
       color: var(--champagne);
       background: rgba(255, 209, 102, 0.1);
       border: 1px solid rgba(255, 209, 102, 0.25);
-      padding: 3px 12px;
+      padding: 3px 10px;
       border-radius: 14px;
       margin-bottom: 6px;
+      white-space: nowrap;
     }
 
     .vault-modal-title {
@@ -4057,28 +4058,33 @@
 
     .vault-tabs-bar {
       display: flex;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 20px;
       padding: 3px;
       margin-bottom: 14px;
-      gap: 4px;
+      gap: 3px;
     }
 
     .vault-tab-btn {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       background: none;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 16px;
-      padding: 7px 4px;
+      padding: 6px 3px;
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       transition: all 0.25s ease;
       white-space: nowrap;
     }
@@ -4086,8 +4092,8 @@
     .vtab-badge {
       background: rgba(255, 255, 255, 0.12);
       border-radius: 10px;
-      padding: 1px 6px;
-      font-size: 0.68rem;
+      padding: 1px 5px;
+      font-size: 0.63rem;
       font-family: 'Outfit', monospace;
       font-weight: 700;
       color: #ffd166;
