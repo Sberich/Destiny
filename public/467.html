@@ -103,6 +103,7 @@
     #destiny-secret-trigger:active {
       transform: scale(0.96);
       color: #ffd166;
+      -webkit-text-fill-color: #ffd166;
     }
 
     .gallery-modal-backdrop {
@@ -353,6 +354,39 @@
       width: 100%;
     }
 
+    .gallery-attr-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .gallery-attr-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gallery-attr-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      font-size: 0.66rem;
+      padding: 2px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gallery-attr-chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
     .gallery-status-chips {
       display: flex;
       align-items: center;
@@ -443,6 +477,7 @@
       flex-direction: column;
       cursor: pointer;
       user-select: none;
+      contain: layout style paint;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       position: relative;
     }
@@ -488,14 +523,13 @@
       position: absolute;
       top: 4px;
       left: 4px;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(8, 5, 14, 0.84);
       color: #cbd5e1;
       font-size: 0.58rem;
       font-weight: 700;
       font-family: monospace;
       padding: 1px 5px;
       border-radius: 6px;
-      backdrop-filter: blur(4px);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
@@ -517,6 +551,7 @@
     .cat-dot-her_lead { background: #c084fc; box-shadow: 0 0 6px #c084fc; }
     .cat-dot-him_lead { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
     .cat-dot-quick { background: #e879f9; box-shadow: 0 0 6px #e879f9; }
+    .cat-dot-oral { background: #fb7185; box-shadow: 0 0 6px #fb7185; }
 
     .gallery-card-hidden-pill {
       position: absolute;
@@ -609,29 +644,6 @@
       border-color: #ef4444;
       color: #ef4444;
       box-shadow: 0 0 8px rgba(239, 68, 68, 0.35);
-    }
-
-    .vault-gallery-link-btn {
-      width: 100%;
-      background: linear-gradient(135deg, rgba(255, 209, 102, 0.15), rgba(255, 46, 147, 0.12));
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      color: #ffd166;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 9px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .vault-gallery-link-btn:hover {
-      background: linear-gradient(135deg, rgba(255, 209, 102, 0.25), rgba(255, 46, 147, 0.2));
-      box-shadow: 0 0 14px rgba(255, 209, 102, 0.25);
-      transform: translateY(-1px);
     }
 
     .gallery-empty-state {
@@ -1374,7 +1386,8 @@
       transform: scale(1.18);
     }
 
-    .modal-img-wrap img.img-loading {
+    .modal-img-wrap img.img-loading,
+    img.img-loading {
       opacity: 0;
     }
 
@@ -1835,6 +1848,48 @@
       border-radius: 10px;
       padding: 8px 12px;
       border-left: 3px solid var(--rose-gold);
+    }
+
+    .edu-guide-card {
+      background: rgba(22, 10, 33, 0.72);
+      border: 1px solid rgba(226, 149, 120, 0.2);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .edu-guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+    }
+
+    .edu-guide-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.82rem;
+      color: #e5daf0;
+      line-height: 1.48;
+    }
+
+    .edu-step-num {
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.3), rgba(226, 149, 120, 0.35));
+      border: 1px solid rgba(226, 149, 120, 0.45);
+      color: var(--champagne);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .edu-close-bottom-btn {
@@ -3344,6 +3399,49 @@
       border-color: #ff6b6b;
     }
 
+    .dn-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dn-dim-btn {
+      background: rgba(255, 209, 102, 0.08);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      color: #ffd166;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .dn-dim-btn.active {
+      background: rgba(255, 179, 71, 0.28);
+      border-color: #ffb347;
+      box-shadow: 0 0 12px rgba(255, 179, 71, 0.5);
+    }
+
+    #dn-dim-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(30, 12, 4, 0.38) 0%, rgba(4, 2, 1, 0.72) 100%);
+      pointer-events: none;
+      z-index: 9990;
+      display: none;
+      transition: opacity 0.35s ease;
+    }
+
+    body.dn-dimmed #app-container {
+      filter: brightness(0.68) sepia(0.22);
+      transition: filter 0.35s ease;
+    }
+
     .dn-journey-card {
       background: rgba(18, 9, 29, 0.9);
       border: 1px solid var(--glass-border);
@@ -3380,19 +3478,6 @@
 
     .dn-img-container:hover img {
       transform: scale(1.05);
-    }
-
-    .dn-img-tap-hint {
-      position: absolute;
-      bottom: 8px;
-      right: 10px;
-      font-size: 0.7rem;
-      color: rgba(255, 255, 255, 0.7);
-      background: rgba(0, 0, 0, 0.6);
-      padding: 3px 8px;
-      border-radius: 12px;
-      backdrop-filter: blur(6px);
-      pointer-events: none;
     }
 
     .dn-card-details {
@@ -3740,6 +3825,73 @@
       transform: scale(1.06);
     }
 
+    /* Main App Advanced Filter Bar */
+    .main-adv-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 480px;
+      margin: -10px auto 16px;
+      padding: 2px 2px;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .main-adv-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .adv-filter-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #b8a9c9;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .adv-filter-pill:hover {
+      background: rgba(226, 149, 120, 0.15);
+      color: #fff;
+    }
+
+    .adv-filter-pill.active {
+      background: linear-gradient(135deg, rgba(226, 149, 120, 0.28), rgba(255, 46, 147, 0.22));
+      border-color: var(--rose-gold);
+      color: var(--champagne);
+      font-weight: 700;
+      box-shadow: 0 0 10px rgba(226, 149, 120, 0.25);
+    }
+
+    .empty-filter-state {
+      grid-column: 1 / -1;
+      background: rgba(22, 12, 33, 0.75);
+      border: 1px dashed rgba(226, 149, 120, 0.35);
+      border-radius: 20px;
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-filter-reset-btn {
+      margin-top: 12px;
+      background: linear-gradient(135deg, rgba(226, 149, 120, 0.25), rgba(255, 46, 147, 0.25));
+      border: 1px solid var(--rose-gold);
+      color: var(--champagne);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     /* Modal Quick Vault Actions */
     .modal-vault-actions {
       display: flex;
@@ -3844,6 +3996,63 @@
     .vault-modal-desc {
       font-size: 0.8rem;
       color: var(--text-muted);
+    }
+
+    .vault-progress-card {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.08), rgba(255, 46, 147, 0.08));
+      border: 1px solid rgba(226, 149, 120, 0.28);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .vault-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .vault-progress-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--champagne);
+    }
+
+    .vault-progress-stat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff9ecf;
+      font-family: monospace;
+    }
+
+    .vault-progress-bar {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .vault-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e29578, #ffd166, #ff2e93);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 10px rgba(255, 46, 147, 0.45);
+    }
+
+    .vault-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .vault-tabs-bar {
@@ -4127,6 +4336,15 @@
       </button>
     </div>
 
+    <!-- Compact Advanced Attribute Filter Bar (Difficulty / G-Spot Depth) -->
+    <div class="main-adv-filter-bar" id="main-adv-filter-bar">
+      <button type="button" class="adv-filter-pill active" data-attr="all" onclick="setMainAttrFilter('all')">ทุกระดับ</button>
+      <button type="button" class="adv-filter-pill" data-attr="easy" onclick="setMainAttrFilter('easy')">⭐ ง่าย</button>
+      <button type="button" class="adv-filter-pill" data-attr="medium" onclick="setMainAttrFilter('medium')">⭐⭐ กลาง</button>
+      <button type="button" class="adv-filter-pill" data-attr="hard" onclick="setMainAttrFilter('hard')">⭐⭐⭐ ท้าทาย</button>
+      <button type="button" class="adv-filter-pill" data-attr="gspot" onclick="setMainAttrFilter('gspot')">✨ จุดจี / ลึก</button>
+    </div>
+
     <!-- MODE 1: 3D Mystery Card Flip (6 Cards) -->
     <section id="section-cards">
       <div class="cards-container" id="cards-grid">
@@ -4224,7 +4442,7 @@
         <!-- The Grand Position Card -->
         <div class="match-deck-card" id="match-active-card">
           <div class="match-card-img-wrap" onclick="openMatchLightbox()" title="แตะเพื่อดูภาพใหญ่">
-            <img id="match-card-img" src="" alt="Position Illustration" onerror="handleImageError(this)" />
+            <img id="match-card-img" alt="Position Illustration" onerror="handleImageError(this)" />
           </div>
           <div class="match-card-info">
             <div class="match-card-names">
@@ -4346,6 +4564,13 @@
                   <div class="dn-source-desc">คัดสรรจากคลัง 444 ท่า: อุ่นใจ ➔ เร้าอารมณ์ ➔ จุดสูงสุด</div>
                 </div>
               </button>
+              <button type="button" class="dn-source-btn" id="dn-source-favorites" onclick="setDateNightSource('favorites')">
+                <div class="dn-source-icon">❤️</div>
+                <div class="dn-source-text">
+                  <div class="dn-source-title" id="dn-fav-title">คัดจากท่าโปรดของเรา</div>
+                  <div class="dn-source-desc" id="dn-fav-desc">ร้อยเรียงท่วงท่าโปรดที่บันทึกไว้ เข้าสู่ค่ำคืนแสนหวาน</div>
+                </div>
+              </button>
               <button type="button" class="dn-source-btn" id="dn-source-matched" onclick="setDateNightSource('matched')">
                 <div class="dn-source-icon">💖</div>
                 <div class="dn-source-text">
@@ -4372,13 +4597,16 @@
           <div class="dn-step-dots" id="dn-step-dots">
             <!-- Injected via JS -->
           </div>
-          <button class="dn-exit-btn" onclick="exitDateNight()" title="ออกจากโหมดคืนพิเศษ">✕</button>
+          <div class="dn-top-actions">
+            <button type="button" class="dn-dim-btn" id="dn-dim-btn" onclick="toggleDateNightDim()" title="โหมดหรี่แสงถนอมสายตาในห้องมืด">🕯️</button>
+            <button class="dn-exit-btn" onclick="exitDateNight()" title="ออกจากโหมดคืนพิเศษ">✕</button>
+          </div>
         </div>
 
         <!-- Center Card (Current Pose) -->
         <div class="dn-journey-card" id="dn-journey-card">
           <div class="dn-img-container" onclick="openDateNightLightbox()" title="แตะเพื่อดูภาพขยายเต็มจอ">
-            <img id="dn-pose-img" src="" alt="Date Night Pose" onerror="handleImageError(this)" />
+            <img id="dn-pose-img" alt="Date Night Pose" onerror="handleImageError(this)" />
           </div>
           
           <div class="dn-card-details">
@@ -4581,7 +4809,7 @@
       <button class="modal-close-btn" onclick="closeModal()">✕</button>
 
       <div class="modal-img-wrap" onclick="openLightbox()" title="แตะเพื่อดูภาพขยายใหญ่เต็มจอ">
-        <img id="modal-img" src="" alt="Position Illustration" onerror="handleImageError(this)" />
+        <img id="modal-img" alt="Position Illustration" onerror="handleImageError(this)" />
       </div>
 
       <div class="modal-title-en" id="modal-name-en">Missionary</div>
@@ -4729,7 +4957,7 @@
   <!-- Fullscreen Image Lightbox -->
   <div class="lightbox-backdrop" id="lightbox-modal" onclick="closeLightbox()">
     <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="Fullscreen Position Preview"
+    <img class="lightbox-img" id="lightbox-img" alt="Fullscreen Position Preview"
       onclick="event.stopPropagation()" onerror="handleImageError(this)" />
   </div>
 
@@ -4743,6 +4971,21 @@
         <div class="vault-modal-badge">✦ OUR INTIMATE COLLECTION ✦</div>
         <h2 class="vault-modal-title">💖 คลังท่วงท่าสองเรา</h2>
         <div class="vault-modal-desc">ท่วงท่าโปรด ประวัติที่เคยลอง และคลังท่าที่ซ่อนไว้</div>
+      </div>
+
+      <!-- Vault Discovery Progress & Insights -->
+      <div class="vault-progress-card" id="vault-progress-card">
+        <div class="vault-progress-top">
+          <span class="vault-progress-label" id="vault-rank-label">🔓 ความสำเร็จสองเรา</span>
+          <span class="vault-progress-stat" id="vault-unlock-stat">0 / 444 ท่า (0.0%)</span>
+        </div>
+        <div class="vault-progress-bar">
+          <div class="vault-progress-fill" id="vault-progress-fill"></div>
+        </div>
+        <div class="vault-progress-meta">
+          <span id="vault-rank-tier">✨ เริ่มต้นออกสำรวจ</span>
+          <span id="vault-top-cat">หมวดแนะนำ: คลาสสิก</span>
+        </div>
       </div>
 
       <!-- Vault Tabs Bar -->
@@ -4805,6 +5048,24 @@
         <div class="edu-card-block">
           <div class="edu-block-header">📐 มุมการทะลุทะลวง</div>
           <div class="edu-angle-box" id="edu-angle-detail">-</div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Guide -->
+      <div class="edu-section-title">📋 ขั้นตอนปฏิบัติทีละขั้น (Step-by-Step)</div>
+      <div class="edu-guide-card">
+        <ol class="edu-guide-list" id="edu-steps-list"></ol>
+      </div>
+
+      <!-- Common Mistakes & Variations -->
+      <div class="edu-grid-2col">
+        <div class="edu-card-block">
+          <div class="edu-block-header">⚠️ ข้อผิดพลาดที่พบบ่อย</div>
+          <ul class="edu-muscles-list" id="edu-mistakes-list"></ul>
+        </div>
+        <div class="edu-card-block">
+          <div class="edu-block-header">💡 ลูกเล่นปรับองศา &amp; หมอนหนุน</div>
+          <ul class="edu-muscles-list" id="edu-variations-list"></ul>
         </div>
       </div>
 
@@ -4898,8 +5159,10 @@
 
     function normalizeImagePath(src) {
       if (!src) return '';
-      if (window.location.protocol === 'file:' && src.startsWith('/positions/')) {
-        return '.' + src;
+      if (src.startsWith('/positions/')) {
+        const isRootHost = window.location.protocol !== 'file:' &&
+          (window.location.pathname === '/467' || window.location.pathname === '/467.html');
+        if (!isRootHost) return '.' + src;
       }
       return src;
     }
@@ -4919,17 +5182,30 @@
       return a.slice(0, k);
     }
 
-    // Blurred overlays re-blur whatever is animating behind them on every frame.
-    // Track whether any overlay is open so the background sky can pause meanwhile.
+    // Blurred/opaque overlays hide or blur whatever is animating behind them on every frame.
+    // Pause background sky completely whenever an overlay/lock/decoy screen is visible.
     let overlayOpen = false;
-    const OVERLAY_IDS = ['result-modal', 'edu-modal', 'mini-tip-modal', 'lightbox-modal', 'vault-modal', 'gallery-modal'];
+    let resumeStardustLoop = null;
+    let overlaysWatched = false;
+    const OVERLAY_IDS = [
+      'result-modal', 'edu-modal', 'mini-tip-modal', 'lightbox-modal',
+      'vault-modal', 'gallery-modal', 'wheel-transfer-modal', 'decoy-screen', 'pin-screen'
+    ];
     function syncOverlayFlag() {
       overlayOpen = OVERLAY_IDS.some((id) => {
         const el = document.getElementById(id);
-        return el && el.style.display === 'flex';
+        if (!el) return false;
+        const disp = el.style.display || (id === 'pin-screen' ? 'flex' : 'none');
+        return disp === 'flex' || disp === 'block';
       });
+      if (!overlayOpen && !document.hidden && typeof resumeStardustLoop === 'function') {
+        resumeStardustLoop();
+      }
     }
     function watchOverlays() {
+      syncOverlayFlag();
+      if (overlaysWatched) return;
+      overlaysWatched = true;
       const mo = new MutationObserver(syncOverlayFlag);
       OVERLAY_IDS.forEach((id) => {
         const el = document.getElementById(id);
@@ -4949,7 +5225,25 @@
     }
     let currentMode = 'cards'; // 'cards' | 'wheel'
     let currentCategory = 'all';
+    let currentAttrFilter = 'all'; // 'all' | 'easy' | 'medium' | 'hard' | 'gspot'
     let currentCardsHand = [];
+
+    function matchesCategoryFilter(item, catId) {
+      if (!catId || catId === 'all') return true;
+      if (catId === 'oral') {
+        return item.category === 'oral' || item.focusType === 'oral' || item.isPenetrative === false;
+      }
+      return item.category === catId;
+    }
+
+    function matchesAttrFilter(item, attr) {
+      if (!attr || attr === 'all') return true;
+      if (attr === 'easy') return (item.difficulty || 1) === 1;
+      if (attr === 'medium') return (item.difficulty || 1) === 2;
+      if (attr === 'hard') return (item.difficulty || 1) >= 3;
+      if (attr === 'gspot') return (item.gspot || 0) >= 4 || item.depth === 'Deep';
+      return true;
+    }
     let wheelItems = [];
     let isSpinning = false;
     let wheelRotation = 0;
@@ -4970,7 +5264,7 @@
 
     function getFilterDeckKey() {
       const favPrefix = isFavoritesOnlyFilterActive ? 'fav_' : 'all_';
-      return `${favPrefix}${currentCategory}`;
+      return `${favPrefix}${currentCategory}_${currentAttrFilter}`;
     }
 
     function shuffleArray(arr) {
@@ -5055,12 +5349,6 @@
         } else {
           closeSecretGallery();
         }
-        return;
-      }
-      // 0.5. Vault modal
-      const vault = document.getElementById('vault-modal');
-      if (vault && vault.style.display === 'flex') {
-        closeVaultModal();
         return;
       }
       // 1. Lightbox
@@ -5265,12 +5553,18 @@
       const secDn = document.getElementById('section-datenight');
       if (secDn) secDn.style.display = (mode === 'datenight') ? 'flex' : 'none';
 
-      // Hide category dropdown during match & datenight modes to keep full romantic focus
+      // Hide category dropdown & advanced filter bar during match & datenight modes
+      const hideFilters = (mode === 'match' || mode === 'datenight');
       const filterRow = document.getElementById('filter-controls-row') || document.getElementById('category-dropdown-wrap');
-      if (filterRow) filterRow.style.display = (mode === 'match' || mode === 'datenight') ? 'none' : 'flex';
+      if (filterRow) filterRow.style.display = hideFilters ? 'none' : 'flex';
+      const advBar = document.getElementById('main-adv-filter-bar');
+      if (advBar) advBar.style.display = hideFilters ? 'none' : 'flex';
 
-      if (mode !== 'datenight' && dateNightJourneyActive && !dateNightIsPaused) {
-        toggleDateNightPause(true); // Auto-pause Date Night if user switches mode
+      if (mode !== 'datenight') {
+        if (typeof setDateNightDim === 'function') setDateNightDim(false);
+        if (dateNightJourneyActive && !dateNightIsPaused) {
+          toggleDateNightPause(true); // Auto-pause Date Night if user switches mode
+        }
       }
 
       if (mode === 'wheel') {
@@ -5316,6 +5610,7 @@
         { id: 'romantic', nameTh: 'โรแมนติก แนบชิด', icon: '💖' },
         { id: 'her_lead', nameTh: 'ฝ่ายหญิงคุมเกม', icon: '👑' },
         { id: 'him_lead', nameTh: 'ฝ่ายชายคุมเกม', icon: '🦁' },
+        { id: 'oral', nameTh: 'ออรัล เล้าโลม', icon: '💋' },
         { id: 'quick', nameTh: 'รวดเร็ว ฉับไว', icon: '⚡' },
         { id: 'adventurous', nameTh: 'ท้าทาย ผาดโผน', icon: '🔥' }
       ];
@@ -5369,8 +5664,40 @@
         pool = pool.filter(p => favSet.has(p.id));
       }
 
-      if (currentCategory === 'all') return pool;
-      return pool.filter(p => p.category === currentCategory);
+      if (currentCategory !== 'all') {
+        pool = pool.filter(p => matchesCategoryFilter(p, currentCategory));
+      }
+
+      if (currentAttrFilter !== 'all') {
+        pool = pool.filter(p => matchesAttrFilter(p, currentAttrFilter));
+      }
+
+      return pool;
+    }
+
+    function setMainAttrFilter(attr) {
+      currentAttrFilter = attr || 'all';
+      document.querySelectorAll('#main-adv-filter-bar .adv-filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.attr === currentAttrFilter);
+      });
+      dealCards(true, true);
+      shuffleWheelSlices();
+      playTone(540, 'sine', 0.06);
+    }
+
+    function resetMainFilters() {
+      currentCategory = 'all';
+      currentAttrFilter = 'all';
+      isFavoritesOnlyFilterActive = false;
+      const chip = document.getElementById('fav-filter-chip');
+      if (chip) chip.classList.remove('active');
+      document.querySelectorAll('#main-adv-filter-bar .adv-filter-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.attr === 'all');
+      });
+      renderCategoriesBar();
+      dealCards(true, true);
+      shuffleWheelSlices();
+      playTone(520, 'sine', 0.08);
     }
 
     /* ========================================================
@@ -5422,6 +5749,7 @@
           scene.classList.add('card-dealing');
           scene.style.animationDelay = `${idx * 65}ms`;
           setTimeout(() => {
+            if (token !== dealToken) return;
             playTone(480 + (idx * 50), 'sine', 0.045);
           }, idx * 65);
         });
@@ -5445,6 +5773,19 @@
     function renderCardsDOM() {
       const grid = document.getElementById('cards-grid');
       grid.innerHTML = '';
+
+      if (!currentCardsHand || currentCardsHand.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-filter-state';
+        empty.innerHTML = `
+          <div style="font-size: 2rem; margin-bottom: 6px;">🔍</div>
+          <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">ไม่พบท่วงท่าที่ตรงกับตัวกรองขณะนี้</div>
+          <div style="font-size: 0.78rem; margin-top: 4px; opacity: 0.85;">ลองรีเซ็ตตัวกรอง หรือสลับหมวดหมู่ใหม่อีกครั้งครับ</div>
+          <button type="button" class="empty-filter-reset-btn" onclick="resetMainFilters()">↺ แสดงทุกท่วงท่าทั้งหมด</button>
+        `;
+        grid.appendChild(empty);
+        return;
+      }
 
       currentCardsHand.forEach((item, index) => {
         const scene = document.createElement('div');
@@ -5978,9 +6319,103 @@
       // Angle details
       document.getElementById('edu-angle-detail').textContent = anatomy.angleDetailTh || item.angle || '-';
 
+      // Step-by-Step, Common Mistakes & Variations
+      const guide = buildPositionGuideData(item);
+      const stepsEl = document.getElementById('edu-steps-list');
+      if (stepsEl) {
+        stepsEl.innerHTML = '';
+        guide.steps.forEach((txt, idx) => {
+          const li = document.createElement('li');
+          li.className = 'edu-guide-item';
+          li.innerHTML = `<span class="edu-step-num">${idx + 1}</span><span>${escapeHTML(txt)}</span>`;
+          stepsEl.appendChild(li);
+        });
+      }
+      const mistakesEl = document.getElementById('edu-mistakes-list');
+      if (mistakesEl) {
+        mistakesEl.innerHTML = '';
+        guide.mistakes.forEach(txt => {
+          const li = document.createElement('li');
+          li.textContent = txt;
+          mistakesEl.appendChild(li);
+        });
+      }
+      const varsEl = document.getElementById('edu-variations-list');
+      if (varsEl) {
+        varsEl.innerHTML = '';
+        guide.variations.forEach(txt => {
+          const li = document.createElement('li');
+          li.textContent = txt;
+          varsEl.appendChild(li);
+        });
+      }
+
       // Open Modal
       document.getElementById('edu-modal').style.display = 'flex';
       playTone(580, 'sine', 0.12);
+    }
+
+    function buildPositionGuideData(item) {
+      if (item.guide && item.guide.stepsTh) {
+        return {
+          steps: item.guide.stepsTh,
+          mistakes: item.guide.mistakesTh || [],
+          variations: item.guide.variationsTh || []
+        };
+      }
+      const anatomy = item.anatomy || {};
+      const isOral = (item.isPenetrative === false || item.category === 'oral' || item.focusType === 'oral');
+      const isMale = (item.recipient === 'him');
+      const isDeep = (item.depth === 'Deep' || (item.gspot || 0) >= 4);
+      const isHard = ((item.difficulty || 1) >= 3);
+
+      let steps = [];
+      if (isOral) {
+        steps = [
+          'จัดท่าทางให้อีกฝ่ายนอนหรือพิงอย่างผ่อนคลาย ใช้หมอนรองคอหรือรองเข่าให้สบายตัวก่อนเริ่ม',
+          isMale
+            ? 'เริ่มด้วยการจูบและใช้มือประคองโคนอย่างนุ่มนวล ค่อยๆ เพิ่มความชุ่มชื้นและจังหวะริมฝีปาก'
+            : 'เริ่มต้นจากรอบนอกเข้าสู่ด้านในอย่างช้าๆ เน้นสัมผัสที่ชุ่มชื้นและสม่ำเสมอไม่เร่งรีบ',
+          'สังเกตเสียงลมหายใจและภาษากายของคู่รัก เมื่ออีกฝ่ายเริ่มใกล้จุดพีคให้รักษาจังหวะเดิมต่อเนื่อง'
+        ];
+      } else if (isHard) {
+        steps = [
+          'วอร์มอัปกล้ามเนื้อสะโพกและสื่อสารความพร้อมกันก่อนจัดวางน้ำหนักและจุดยึดให้มั่นคง',
+          `ค่อยๆ สอดประสานตามแนวองศา (${item.angle || anatomy.angleDetailTh || 'ระนาบสมดุล'}) อย่างช้าๆ ให้ร่างกายปรับตัว`,
+          'ขยับจังหวะสลับการบดคลึงช่วงสั้นและคุมจังหวะหายใจร่วมกัน หากเมื่อยให้ปรับพักเปลี่ยนมุมได้ทันที'
+        ];
+      } else {
+        steps = [
+          'จัดสรีระให้อยู่ในมุมที่สบายที่สุด เตรียมหมอนหนุนใกล้ตัวเผื่อใช้ปรับระดับสะโพก',
+          `เริ่มขยับเข้าจังหวะอย่างช้าๆ ตามแนวสัมผัส: ${item.angle || anatomy.angleDetailTh || 'จังหวะนุ่มนวลสม่ำเสมอ'}`,
+          (item.clitoral || 0) >= 4
+            ? 'รักษาการแนบชิดของเชิงกรานหรือใช้มือช่วยสัมผัสคลิตอริสควบคู่กับจังหวะบดคลึง'
+            : 'เน้นจังหวะลึก-ตื้นที่สอดรับลมหายใจ สบตาและโอบกอดเพื่อเสริมคลื่นอารมณ์'
+        ];
+      }
+
+      const mistakes = [];
+      if (item.caution) mistakes.push(item.caution);
+      if (isOral) {
+        mistakes.push('รีบลงน้ำหนักหรือใช้ปลายลิ้นแรงเกินไปตั้งแต่แรก ทำให้ความไวสัมผัสช้าลง');
+        if (!item.caution) mistakes.push('ปล่อยให้คอหรือข้อมือเกร็งค้างนานโดยไม่มีหมอนรองรับ');
+      } else {
+        if (isDeep) mistakes.push('เร่งจังหวะลึกเต็มแรงตั้งแต่ยังไม่พร้อม ควรค่อยๆ ไล่ระดับความลึกหลังร่างกายผ่อนคลายเต็มที่');
+        else mistakes.push('เผลอทิ้งน้ำหนักตัวเต็มที่ทับอีกฝ่าย จนหายใจลำบากและขยับสะโพกปรับองศาได้น้อยลง');
+        if (isHard) mistakes.push('ฝืนทรงตัวต่อเมื่อเริ่มสั่นหรือตึงกล้ามเนื้อ ควรใช้ผนังหรือขอบเตียงช่วยประคอง');
+        else if (!item.caution) mistakes.push('ขยับเฉพาะการเข้า-ออกตรงๆ โดยลืมบดสะโพกเพื่อกระตุ้นจุดสัมผัสส่วนหน้า');
+      }
+
+      const variations = [];
+      if (isOral) {
+        variations.push('หนุนหมอนรองใต้สะโพกหรือเข่าเพื่อยกองศาให้สัมผัสได้ถนัดโดยไม่ปวดคอ');
+        variations.push(isMale ? 'ใช้มืออีกข้างลูบไล้ต้นขาด้านในและหน้าท้องควบคู่จังหวะริมฝีปาก' : 'เพิ่มการใช้นิ้วมือนวดคลึงจุดด้านในหรือลูบไล้แผ่นหลังพร้อมจังหวะลิ้น');
+      } else {
+        variations.push(isDeep ? 'สอดหมอนแน่นๆ ใต้สะโพกเพื่อยกอุ้งเชิงกรานให้รับแรงกระตุ้นจุดจีลึกกว่าเดิม' : 'วางหมอนรองใต้สะโพกเล็กน้อยเพื่อปรับมุมเสียดสีคลิตอริสให้แม่นยำขึ้น');
+        variations.push((item.clitoral || 0) >= 4 ? 'เปลี่ยนเป็นจังหวะบดวนช้าๆ เน้นความแนบสนิทแทนการกระแทกเร็ว' : 'ใช้มือเอื้อมช่วยสัมผัสคลิตอริสหรือโอบรัดลำตัวเพื่อเพิ่มความฟินสองต่อ');
+      }
+
+      return { steps, mistakes: mistakes.slice(0, 3), variations: variations.slice(0, 2) };
     }
 
     function closeEduModal() {
@@ -6199,11 +6634,12 @@
       }
 
       let nextMeteorTime = performance.now() + 600;
+      let skyRafId = null;
 
       function renderSky(now) {
-        // Freeze the sky while an overlay (with backdrop blur) is open or the tab is hidden
+        skyRafId = null;
+        // Completely pause animation loop while an overlay/lock/decoy is open or tab is hidden
         if (overlayOpen || document.hidden) {
-          requestAnimationFrame(renderSky);
           return;
         }
         ctx.clearRect(0, 0, width, height);
@@ -6299,13 +6735,25 @@
           ctx.restore();
         }
 
-        requestAnimationFrame(renderSky);
+        skyRafId = requestAnimationFrame(renderSky);
       }
 
-      requestAnimationFrame(renderSky);
+      resumeStardustLoop = () => {
+        if (!skyRafId && !overlayOpen && !document.hidden) {
+          nextMeteorTime = Math.max(nextMeteorTime, performance.now() + 400);
+          skyRafId = requestAnimationFrame(renderSky);
+        }
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !overlayOpen) resumeStardustLoop();
+      });
+
+      watchOverlays();
+      resumeStardustLoop();
     }
 
-    // Launch immediately so stars and meteor shower run on PIN screen
+    // Initialize watchers early; drawing pauses behind opaque PIN/Decoy/Modal overlays
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initStardust);
     } else {
@@ -6455,8 +6903,7 @@
       document.getElementById('match-progress-fill').style.width = `${pct}%`;
 
       const imgEl = document.getElementById('match-card-img');
-      delete imgEl.dataset.triedRemote;
-      imgEl.src = normalizeImagePath(item.imageUrl);
+      loadImageInto(imgEl, item);
       document.getElementById('match-card-name-en').textContent = item.name;
       document.getElementById('match-card-name-th').textContent = extractThaiName(item.nameTh);
 
@@ -6745,6 +7192,21 @@
     let dateNightAftercareInterval = null;
     let dateNightAftercareEndAt = 0;
     let dateNightJourneyActive = false;
+    let dateNightIsDimmed = false;
+
+    function setDateNightDim(active) {
+      dateNightIsDimmed = !!active;
+      document.body.classList.toggle('dn-dimmed', dateNightIsDimmed);
+      const overlay = document.getElementById('dn-dim-overlay');
+      if (overlay) overlay.style.display = dateNightIsDimmed ? 'block' : 'none';
+      const btn = document.getElementById('dn-dim-btn');
+      if (btn) btn.classList.toggle('active', dateNightIsDimmed);
+    }
+
+    function toggleDateNightDim() {
+      setDateNightDim(!dateNightIsDimmed);
+      playTone(dateNightIsDimmed ? 360 : 540, 'sine', 0.08);
+    }
 
     const DATE_NIGHT_PHASES_4 = [
       {
@@ -6825,6 +7287,10 @@
         alert('ยังไม่มีท่วงท่าที่ใจตรงกัน กรุณาเล่นโหมดทายใจ (Secret Match) ให้เสร็จสิ้นก่อน หรือเลือกจัดสรรตาม 4 องก์อารมณ์ ✨');
         return;
       }
+      if (source === 'favorites' && (!userCollection.favorites || userCollection.favorites.length === 0)) {
+        alert('ยังไม่มีท่าโปรดที่บันทึกไว้ กรุณาแตะรูปหัวใจ ❤️ ในการ์ดท่าที่ชอบก่อนนะครับ ✨');
+        return;
+      }
       dateNightSource = source;
       updateDateNightSourceUI();
       playTone(600, 'sine', 0.06);
@@ -6832,16 +7298,31 @@
 
     function updateDateNightSourceUI() {
       const btnAuto = document.getElementById('dn-source-auto');
+      const btnFav = document.getElementById('dn-source-favorites');
+      const titleFav = document.getElementById('dn-fav-title');
+      const descFav = document.getElementById('dn-fav-desc');
       const btnMatched = document.getElementById('dn-source-matched');
       const titleMatched = document.getElementById('dn-matched-title');
       const descMatched = document.getElementById('dn-matched-desc');
 
-      if (btnAuto && btnMatched) {
-        btnAuto.classList.toggle('active', dateNightSource === 'auto');
-        btnMatched.classList.toggle('active', dateNightSource === 'matched');
+      if (btnAuto) btnAuto.classList.toggle('active', dateNightSource === 'auto');
+      if (btnFav) btnFav.classList.toggle('active', dateNightSource === 'favorites');
+      if (btnMatched) btnMatched.classList.toggle('active', dateNightSource === 'matched');
+
+      const favCount = (userCollection && userCollection.favorites) ? userCollection.favorites.length : 0;
+      if (titleFav && descFav && btnFav) {
+        if (favCount > 0) {
+          titleFav.textContent = `คัดจากท่าโปรดของเรา (${favCount} ท่า)`;
+          descFav.textContent = 'ร้อยเรียงท่วงท่าโปรดที่บันทึกไว้ เข้าสู่ค่ำคืนแสนหวาน';
+          btnFav.style.opacity = '1';
+        } else {
+          titleFav.textContent = 'คัดจากท่าโปรดของเรา (ยังไม่มี)';
+          descFav.textContent = 'กดหัวใจ ❤️ บันทึกท่าโปรดก่อน เพื่อปลดล็อกตัวเลือกนี้';
+          btnFav.style.opacity = '0.55';
+        }
       }
 
-      if (titleMatched && descMatched) {
+      if (titleMatched && descMatched && btnMatched) {
         if (matchedPositions && matchedPositions.length > 0) {
           titleMatched.textContent = `คัดจากท่าที่ใจตรงกัน (${matchedPositions.length} ท่า)`;
           descMatched.textContent = 'ดึงท่วงท่าที่ทั้งสองคนโหวตตรงกันจากโหมดทายใจมาร้อยเรียง';
@@ -6871,7 +7352,15 @@
       if (dateNightSource === 'favorites') {
         const favSet = new Set((userCollection && userCollection.favorites) || []);
         const favCatalog = catalog.filter(p => favSet.has(p.id));
-        if (favCatalog.length >= 3) catalog = favCatalog;
+        if (favCatalog.length > 0 && favCatalog.length < totalCount) {
+          const sortedFav = favCatalog.slice().sort((a, b) => (a.difficulty || 1) - (b.difficulty || 1));
+          poses.push(...sortedFav);
+          const usedIds = new Set(poses.map(p => p.id));
+          const extra = shuffleArray(catalog.filter(p => !usedIds.has(p.id)));
+          while (poses.length < totalCount && extra.length > 0) poses.push(extra.pop());
+          return poses.slice(0, totalCount);
+        }
+        if (favCatalog.length >= totalCount) catalog = favCatalog;
       }
 
       if (dateNightSource === 'matched' && matchedPositions && matchedPositions.length > 0) {
@@ -7065,14 +7554,14 @@
       if (dateNightInterval) clearInterval(dateNightInterval);
       dateNightRemainingSec = dateNightDurationSec;
       dateNightTimerEndAt = Date.now() + dateNightRemainingSec * 1000;
-      updateTimerDisplay(dateNightRemainingSec);
+      updateDateNightTimerDisplay(dateNightRemainingSec);
 
       dateNightInterval = setInterval(() => {
         if (dateNightIsPaused) return;
         const now = Date.now();
         const left = Math.max(0, Math.ceil((dateNightTimerEndAt - now) / 1000));
         dateNightRemainingSec = left;
-        updateTimerDisplay(left);
+        updateDateNightTimerDisplay(left);
 
         if (left <= 0) {
           clearInterval(dateNightInterval);
@@ -7086,7 +7575,7 @@
       startPoseTimer();
     }
 
-    function updateTimerDisplay(totalSec) {
+    function updateDateNightTimerDisplay(totalSec) {
       const m = Math.floor(totalSec / 60);
       const s = totalSec % 60;
       const text = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
@@ -7222,6 +7711,7 @@
         clearInterval(dateNightAftercareInterval);
         dateNightAftercareInterval = null;
       }
+      setDateNightDim(false);
       playCelebrationChime();
       initDateNightView();
     }
@@ -7237,6 +7727,7 @@
           dateNightAftercareInterval = null;
         }
         dateNightJourneyActive = false;
+        setDateNightDim(false);
         releaseDateNightWakeLock();
         initDateNightView();
       }
@@ -7293,6 +7784,48 @@
 
       const vhidden = document.getElementById('vtab-hidden-count');
       if (vhidden) vhidden.textContent = hiddenCount;
+
+      // Update Gamification Progress & Insights
+      const totalCatalog = (window.COUPLES_POSITIONS || []).length || 444;
+      const pct = Math.min(100, (triedCount / totalCatalog) * 100);
+      const statEl = document.getElementById('vault-unlock-stat');
+      if (statEl) statEl.textContent = `${triedCount} / ${totalCatalog} ท่า (${pct.toFixed(1)}%)`;
+      const fillEl = document.getElementById('vault-progress-fill');
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      const tierEl = document.getElementById('vault-rank-tier');
+      if (tierEl) {
+        if (triedCount >= 100) tierEl.textContent = '💎 ตำนานแห่งรักระดับมาสเตอร์';
+        else if (triedCount >= 30) tierEl.textContent = '🔥 ผู้เชี่ยวชาญศิลปะความรัก';
+        else if (triedCount >= 10) tierEl.textContent = '✨ คู่รักนักสำรวจตัวยง';
+        else if (triedCount >= 1) tierEl.textContent = '🌱 ก้าวแรกแห่งการค้นพบ';
+        else tierEl.textContent = '✨ เริ่มต้นปลดล็อคท่าแรกร่วมกัน';
+      }
+
+      const topCatEl = document.getElementById('vault-top-cat');
+      if (topCatEl) {
+        const catNames = {
+          classic: 'คลาสสิก', chill: 'ผ่อนคลาย', romantic: 'โรแมนติก',
+          her_lead: 'หญิงคุมเกม', him_lead: 'ชายคุมเกม', quick: 'ฉับไว',
+          adventurous: 'ผาดโผน', oral: 'ออรัล'
+        };
+        const catalog = window.COUPLES_POSITIONS || [];
+        const byId = new Map(catalog.map(p => [p.id, p]));
+        const likedIds = [...(userCollection.tried || []), ...(userCollection.favorites || [])];
+        const counts = {};
+        likedIds.forEach(id => {
+          const item = byId.get(id);
+          if (item && item.category) counts[item.category] = (counts[item.category] || 0) + 1;
+        });
+        const topEntry = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        topCatEl.textContent = topEntry
+          ? `แนวที่ชอบ: ${catNames[topEntry[0]] || topEntry[0]}`
+          : 'หมวดแนะนำ: คลาสสิก & โรแมนติก';
+      }
+
+      if (currentMode === 'datenight' && typeof updateDateNightSourceUI === 'function') {
+        updateDateNightSourceUI();
+      }
     }
 
     function syncModalVaultActions(poseId) {
@@ -7400,6 +7933,7 @@
         }
 
         saveUserCollection();
+        syncModalVaultActions(id);
         playTone(300, 'sine', 0.15);
         closeModal();
 
@@ -7597,13 +8131,35 @@
     let lastDestinyTapTime = 0;
 
     let galleryCategory = 'all';
+    let galleryAttrFilter = 'all';
     let gallerySearchQuery = '';
     let galleryStatusFilter = 'all';
     let galleryDensityCols = 3;
     let galleryFilteredList = [];
     let galleryRenderedCount = 0;
     const GALLERY_CHUNK_SIZE = 36;
-    let gallerySavedScroll = 0;
+
+    function updateGalleryCategoryCounts() {
+      const catalog = window.COUPLES_POSITIONS || [];
+      const labels = {
+        all: 'ทั้งหมด',
+        oral: 'ออรัล',
+        adventurous: 'ผาดโผน',
+        chill: 'ผ่อนคลาย',
+        romantic: 'โรแมนติก',
+        her_lead: 'หญิงนำ',
+        classic: 'คลาสสิก',
+        him_lead: 'ชายนำ',
+        quick: 'เร่งด่วน'
+      };
+      document.querySelectorAll('#gallery-cat-bar .gallery-cat-chip').forEach(btn => {
+        const cat = btn.dataset.cat;
+        if (labels[cat] !== undefined) {
+          const cnt = (cat === 'all') ? catalog.length : catalog.filter(p => matchesCategoryFilter(p, cat)).length;
+          btn.textContent = `${labels[cat]} (${cnt})`;
+        }
+      });
+    }
 
     function handleDestinySecretTap(e) {
       if (e) {
@@ -7636,6 +8192,7 @@
     function openSecretGallery() {
       const modal = document.getElementById('gallery-modal');
       if (!modal) return;
+      updateGalleryCategoryCounts();
       modal.style.display = 'flex';
       applyGalleryFilters();
       playTone(523.25, 'sine', 0.1);
@@ -7656,6 +8213,15 @@
       chips.forEach(btn => btn.classList.toggle('active', btn.dataset.cat === cat));
       applyGalleryFilters();
       playTone(580, 'sine', 0.04);
+    }
+
+    function setGalleryAttrFilter(attr) {
+      galleryAttrFilter = attr || 'all';
+      document.querySelectorAll('.gallery-attr-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.attr === galleryAttrFilter);
+      });
+      applyGalleryFilters();
+      playTone(550, 'sine', 0.04);
     }
 
     function setGalleryStatus(status) {
@@ -7708,7 +8274,10 @@
 
       galleryFilteredList = catalog.filter(item => {
         // 1. Category Filter
-        if (galleryCategory !== 'all' && item.category !== galleryCategory) return false;
+        if (galleryCategory !== 'all' && !matchesCategoryFilter(item, galleryCategory)) return false;
+
+        // 1.5 Attribute Filter (Difficulty / G-Spot)
+        if (galleryAttrFilter !== 'all' && !matchesAttrFilter(item, galleryAttrFilter)) return false;
 
         // 2. Status Filter
         if (galleryStatusFilter === 'favorites' && !favSet.has(item.id)) return false;
@@ -7794,13 +8363,13 @@
 
         card.innerHTML = `
           <div class="gallery-card-thumb-wrap">
-            <img class="gallery-card-img" src="${normalizeImagePath(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="handleImageError(this)" />
+            <img class="gallery-card-img" src="${escapeHtml(normalizeImagePath(item.imageUrl))}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="handleImageError(this)" />
             <span class="gallery-card-num">#${item.index || itemIdx}</span>
             <span class="gallery-card-cat-dot cat-dot-${item.category}"></span>
             ${isHidden ? '<span class="gallery-card-hidden-pill">ซ่อนอยู่</span>' : ''}
           </div>
           <div class="gallery-card-info">
-            <div class="gallery-card-name-th">${cleanTh}</div>
+            <div class="gallery-card-name-th">${escapeHtml(cleanTh)}</div>
             <div class="gallery-card-name-en">${escapeHtml(item.name)}</div>
           </div>
           <div class="gallery-card-actions" onclick="event.stopPropagation()">
@@ -7838,9 +8407,6 @@
       const item = catalog.find(p => p.id === id);
       if (!item) return;
 
-      const wrap = document.getElementById('gallery-grid-wrap');
-      if (wrap) gallerySavedScroll = wrap.scrollTop;
-
       lastWinnerItem = item;
       openModal(item);
     }
@@ -7859,6 +8425,10 @@
       }
       saveUserCollection();
       syncModalVaultActions(id);
+      if (isFavoritesOnlyFilterActive) {
+        if (currentMode === 'cards') dealCards();
+        else if (currentMode === 'wheel') { setupWheel(); drawWheel(); }
+      }
     }
 
     function toggleGalleryTried(id, btn) {
@@ -7891,6 +8461,8 @@
       }
       saveUserCollection();
       syncModalVaultActions(id);
+      if (currentMode === 'cards' && currentCardsHand.some(p => p.id === id)) dealCards();
+      else if (currentMode === 'wheel' && wheelItems.some(p => p.id === id)) { setupWheel(); drawWheel(); }
     }
 
   </script>
@@ -7938,6 +8510,7 @@
         <!-- Category Scroll Bar -->
         <div class="gallery-cat-bar" id="gallery-cat-bar">
           <button type="button" class="gallery-cat-chip active" data-cat="all" onclick="setGalleryCategory('all')">ทั้งหมด (444)</button>
+          <button type="button" class="gallery-cat-chip" data-cat="oral" onclick="setGalleryCategory('oral')">ออรัล (14)</button>
           <button type="button" class="gallery-cat-chip" data-cat="adventurous" onclick="setGalleryCategory('adventurous')">ผาดโผน (215)</button>
           <button type="button" class="gallery-cat-chip" data-cat="chill" onclick="setGalleryCategory('chill')">ผ่อนคลาย (95)</button>
           <button type="button" class="gallery-cat-chip" data-cat="romantic" onclick="setGalleryCategory('romantic')">โรแมนติก (63)</button>
@@ -7956,6 +8529,15 @@
             <button type="button" class="gallery-status-chip" id="gstatus-hidden" onclick="setGalleryStatus('hidden')">🚫 ซ่อนไว้</button>
           </div>
         </div>
+
+        <!-- Attribute Filter Bar (Difficulty / G-Spot Depth) -->
+        <div class="gallery-attr-bar" id="gallery-attr-bar">
+          <button type="button" class="gallery-attr-chip active" data-attr="all" onclick="setGalleryAttrFilter('all')">ทุกระดับ</button>
+          <button type="button" class="gallery-attr-chip" data-attr="easy" onclick="setGalleryAttrFilter('easy')">⭐ ง่าย</button>
+          <button type="button" class="gallery-attr-chip" data-attr="medium" onclick="setGalleryAttrFilter('medium')">⭐⭐ กลาง</button>
+          <button type="button" class="gallery-attr-chip" data-attr="hard" onclick="setGalleryAttrFilter('hard')">⭐⭐⭐ ท้าทาย</button>
+          <button type="button" class="gallery-attr-chip" data-attr="gspot" onclick="setGalleryAttrFilter('gspot')">✨ จุดจี / ลึก</button>
+        </div>
       </div>
 
       <!-- Gallery Grid Container (Scrollable) -->
@@ -7972,6 +8554,7 @@
     </div>
   </div>
 
+  <div id="dn-dim-overlay"></div>
 </body>
 
 </html>
