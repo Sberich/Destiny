@@ -13,11 +13,23 @@ export default function CountdownTimer() {
   const timerRef = useRef(null);
   const endAtRef = useRef(0);
   const audioCtxRef = useRef(null);
+  const alarmOscRef = useRef(null);
+
+  const stopAlarm = () => {
+    const osc = alarmOscRef.current;
+    alarmOscRef.current = null;
+    if (osc) {
+      try {
+        osc.stop();
+      } catch {}
+    }
+  };
 
   // Clean up audio context on unmount
   useEffect(() => {
     return () => {
       clearInterval(timerRef.current);
+      stopAlarm();
       const ctx = audioCtxRef.current;
       audioCtxRef.current = null;
       if (ctx && ctx.state !== 'closed') {
@@ -49,42 +61,68 @@ export default function CountdownTimer() {
     return () => clearInterval(timerRef.current);
   }, [isRunning]);
 
-  const playAlarm = () => {
+  const ensureAudioCtx = () => {
+    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+      try {
+        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+      audioCtxRef.current.resume().catch(() => {});
+    }
+    return audioCtxRef.current;
+  };
+
+  const playAlarm = (duration = 6) => {
     try {
       const audioCtx = audioCtxRef.current;
       if (!audioCtx) return;
 
+      stopAlarm();
       const oscillator = audioCtx.createOscillator();
       const gainNode = audioCtx.createGain();
-      
-      // Use 'square' or 'sawtooth' wave for a classic siren sound
-      oscillator.type = 'sawtooth';
+      const compressor = audioCtx.createDynamicsCompressor();
+      alarmOscRef.current = oscillator;
+
+      // 'square' wave + compressor delivers a loud, clear classroom siren without clipping
+      oscillator.type = 'square';
       
       const startTime = audioCtx.currentTime;
-      const duration = 6; // Play siren for 6 seconds
       
       // Make the siren sweep up and down
       oscillator.frequency.setValueAtTime(600, startTime);
       
-      // Loop the siren sweep 3 times (1 second each loop)
+      // Loop the siren sweep (1 second each loop)
       for (let j = 0; j < duration; j++) {
         oscillator.frequency.linearRampToValueAtTime(1200, startTime + j + 0.5);
         oscillator.frequency.linearRampToValueAtTime(600, startTime + j + 1);
       }
       
-      // Fade in and fade out the volume so it doesn't click sharply
+      // Fade in and fade out at high volume (0.95) for classroom audibility
       gainNode.gain.setValueAtTime(0, startTime);
-      gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.1); // Volume level 0.3 (not too loud)
-      gainNode.gain.setValueAtTime(0.3, startTime + duration - 0.2);
+      gainNode.gain.linearRampToValueAtTime(0.95, startTime + 0.05);
+      gainNode.gain.setValueAtTime(0.95, startTime + duration - 0.15);
       gainNode.gain.linearRampToValueAtTime(0, startTime + duration);
+
+      compressor.threshold.setValueAtTime(-6, startTime);
+      compressor.knee.setValueAtTime(6, startTime);
+      compressor.ratio.setValueAtTime(12, startTime);
+      compressor.attack.setValueAtTime(0.003, startTime);
+      compressor.release.setValueAtTime(0.1, startTime);
       
       oscillator.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+      gainNode.connect(compressor);
+      compressor.connect(audioCtx.destination);
       
       oscillator.start(startTime);
       oscillator.stop(startTime + duration);
       
       oscillator.onended = () => {
+        if (alarmOscRef.current === oscillator) {
+          alarmOscRef.current = null;
+        }
         if (audioCtx.state !== 'closed') {
           audioCtx.close().catch(() => {});
         }
@@ -151,16 +189,7 @@ export default function CountdownTimer() {
     }
 
     // AudioContext priming on user gesture
-    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
-      try {
-        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume().catch(() => {});
-    }
+    ensureAudioCtx();
 
     let startRemaining = timeLeft;
     if (timeLeft === 0 || isFinished) {
@@ -178,7 +207,13 @@ export default function CountdownTimer() {
     setIsRunning(false);
   };
 
+  const handleTestSound = () => {
+    ensureAudioCtx();
+    playAlarm(1);
+  };
+
   const handleReset = () => {
+    stopAlarm();
     setIsRunning(false);
     setIsFinished(false);
     setTimeLeft(inputMinutes * 60 + inputSeconds);
@@ -231,6 +266,10 @@ export default function CountdownTimer() {
           
           <button className="btn-secondary" onClick={handleReset} disabled={isRunning && timeLeft === (inputMinutes * 60 + inputSeconds)}>
             RESET
+          </button>
+
+          <button className="btn-secondary" onClick={handleTestSound} disabled={isRunning}>
+            🔊 TEST SOUND
           </button>
         </div>
       </Sidebar>
