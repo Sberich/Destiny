@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /467
+Disallow: /467.html
+Disallow: /467-data.js
+Disallow: /velvet-
+Disallow: /positions/

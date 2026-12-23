@@ -1,8 +1,7 @@
 // Destiny Velvet PWA Service Worker
-const CACHE_NAME = 'destiny-velvet-v4';
+const CACHE_NAME = 'destiny-velvet-v7';
 const PRECACHE_URLS = [
   '/467',
-  '/467.html',
   '/467-data.js',
   '/velvet-manifest.json',
   '/velvet-favicon.svg',
@@ -13,7 +12,13 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
+      .then((cache) => {
+        return Promise.allSettled(
+          PRECACHE_URLS.map((url) => cache.add(url).catch((err) => {
+            console.warn('Precache failed for:', url, err);
+          }))
+        );
+      })
       .then(() => self.skipWaiting())
   );
 });

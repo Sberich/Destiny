@@ -1,0 +1,26 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://couplesexposition.com; connect-src 'self' https://couplesexposition.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+/467
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/467.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/467-data.js
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/velvet-sw.js
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/velvet-*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/positions/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: public, max-age=2592000, immutable

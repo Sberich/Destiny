@@ -8122,10 +8122,20 @@
       else if (currentMode === 'wheel') { setupWheel(); drawWheel(); }
     }
 
-    // Register dedicated Service Worker
+    // Register dedicated Service Worker with safe auto-refresh on updates
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
+        const hadController = !!navigator.serviceWorker.controller;
+        let swRefreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || swRefreshing) return;
+          swRefreshing = true;
+          window.location.reload();
+        });
         navigator.serviceWorker.register('/velvet-sw.js', { scope: '/467' })
+          .then((reg) => {
+            if (reg && typeof reg.update === 'function') reg.update().catch(() => { });
+          })
           .catch(() => { });
       });
     }
