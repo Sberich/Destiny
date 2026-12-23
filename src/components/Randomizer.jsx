@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import Sidebar from './Sidebar';
 
+const MAX_NUMBER_RANGE = 10000;
+
 export default function Randomizer({ namesText, setNamesText }) {
   const [inputType, setInputType] = useState('names');
 
@@ -63,14 +65,27 @@ export default function Randomizer({ namesText, setNamesText }) {
   };
 
   const handleRandomize = () => {
+    if (isSpinning) return;
+
+    if (inputType === 'numbers') {
+      if (!Number.isFinite(min) || !Number.isFinite(max)) {
+        alert("Please enter valid From and To numbers.");
+        return;
+      }
+      if (min > max) {
+        alert("From number must be less than or equal to To number.");
+        return;
+      }
+      if (max - min + 1 > MAX_NUMBER_RANGE) {
+        alert(`Number range cannot exceed ${MAX_NUMBER_RANGE.toLocaleString()} items.`);
+        return;
+      }
+    }
+
     const items = getItems();
     
     if (items.length === 0) {
       alert("Please provide some names.");
-      return;
-    }
-    if (inputType === 'numbers' && min > max) {
-      alert("From number must be less than or equal to To number.");
       return;
     }
 

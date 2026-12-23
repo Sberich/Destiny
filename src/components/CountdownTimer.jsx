@@ -6,41 +6,48 @@ export default function CountdownTimer() {
   const [inputMinutes, setInputMinutes] = useState(5);
   const [inputSeconds, setInputSeconds] = useState(0);
   
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(5 * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   
   const timerRef = useRef(null);
+  const endAtRef = useRef(0);
   const audioCtxRef = useRef(null);
 
-  // Load initial time when inputs change (and not running)
+  // Clean up audio context on unmount
   useEffect(() => {
-    if (!isRunning && !isFinished) {
-      setTimeLeft(inputMinutes * 60 + inputSeconds);
-    }
-  }, [inputMinutes, inputSeconds, isRunning, isFinished]);
+    return () => {
+      clearInterval(timerRef.current);
+      const ctx = audioCtxRef.current;
+      audioCtxRef.current = null;
+      if (ctx && ctx.state !== 'closed') {
+        try {
+          ctx.close().catch(() => {});
+        } catch {}
+      }
+    };
+  }, []);
 
   useEffect(() => {
-    if (isRunning && timeLeft > 0) {
-      timerRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current);
-            setIsRunning(false);
-            setIsFinished(true);
-            playAlarm();
-            fireConfetti();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else {
+    if (!isRunning) {
       clearInterval(timerRef.current);
+      return;
     }
+
+    timerRef.current = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining <= 0) {
+        clearInterval(timerRef.current);
+        setIsRunning(false);
+        setIsFinished(true);
+        playAlarm();
+        fireConfetti();
+      }
+    }, 250);
 
     return () => clearInterval(timerRef.current);
-  }, [isRunning, timeLeft]);
+  }, [isRunning]);
 
   const playAlarm = () => {
     try {
@@ -79,7 +86,10 @@ export default function CountdownTimer() {
       
       oscillator.onended = () => {
         if (audioCtx.state !== 'closed') {
-          audioCtx.close();
+          audioCtx.close().catch(() => {});
+        }
+        if (audioCtxRef.current === audioCtx) {
+          audioCtxRef.current = null;
         }
       };
     } catch (e) {
@@ -113,6 +123,26 @@ export default function CountdownTimer() {
     }());
   };
 
+  const handleMinutesChange = (val) => {
+    const num = Number(val);
+    const nextMin = Number.isFinite(num) ? Math.min(60, Math.max(0, Math.floor(num))) : 0;
+    setInputMinutes(nextMin);
+    if (!isRunning) {
+      setIsFinished(false);
+      setTimeLeft(nextMin * 60 + inputSeconds);
+    }
+  };
+
+  const handleSecondsChange = (val) => {
+    const num = Number(val);
+    const nextSec = Number.isFinite(num) ? Math.min(59, Math.max(0, Math.floor(num))) : 0;
+    setInputSeconds(nextSec);
+    if (!isRunning) {
+      setIsFinished(false);
+      setTimeLeft(inputMinutes * 60 + nextSec);
+    }
+  };
+
   const handleStart = () => {
     const totalTime = inputMinutes * 60 + inputSeconds;
     if (timeLeft === 0 && totalTime === 0) {
@@ -129,20 +159,22 @@ export default function CountdownTimer() {
       }
     }
     if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume();
+      audioCtxRef.current.resume().catch(() => {});
     }
 
-    if (timeLeft === 0 && !isFinished) {
-      setTimeLeft(totalTime);
-    }
-    if (isFinished) {
+    let startRemaining = timeLeft;
+    if (timeLeft === 0 || isFinished) {
       setIsFinished(false);
+      startRemaining = totalTime;
       setTimeLeft(totalTime);
     }
+    endAtRef.current = Date.now() + startRemaining * 1000;
     setIsRunning(true);
   };
 
   const handlePause = () => {
+    const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
+    setTimeLeft(remaining);
     setIsRunning(false);
   };
 
@@ -169,7 +201,7 @@ export default function CountdownTimer() {
               min="0" 
               max="60" 
               value={inputMinutes} 
-              onChange={e => setInputMinutes(Math.min(60, Math.max(0, Number(e.target.value))))} 
+              onChange={e => handleMinutesChange(e.target.value)} 
               disabled={isRunning}
             />
           </div>
@@ -180,7 +212,7 @@ export default function CountdownTimer() {
               min="0" 
               max="59" 
               value={inputSeconds} 
-              onChange={e => setInputSeconds(Math.min(59, Math.max(0, Number(e.target.value))))} 
+              onChange={e => handleSecondsChange(e.target.value)} 
               disabled={isRunning}
             />
           </div>

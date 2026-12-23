@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import Sidebar from './Sidebar';
 
+const MAX_NUMBER_RANGE = 10000;
+
 export default function GroupRandom({ namesText, setNamesText }) {
   const [inputType, setInputType] = useState('names');
 
@@ -13,7 +15,9 @@ export default function GroupRandom({ namesText, setNamesText }) {
 
   const [min, setMin] = useState(1);
   const [max, setMax] = useState(40);
+  const [groupMode, setGroupMode] = useState('size'); // 'size' | 'count'
   const [groupSize, setGroupSize] = useState(4);
+  const [groupCount, setGroupCount] = useState(2);
   const [groups, setGroups] = useState([]);
   const [currentGroupIndex, setCurrentGroupIndex] = useState(0);
   const [maxRevealedIndex, setMaxRevealedIndex] = useState(0);
@@ -27,6 +31,7 @@ export default function GroupRandom({ namesText, setNamesText }) {
   }, []);
 
   useEffect(() => {
+    clearInterval(intervalRef.current);
     setGroups([]);
     setIsComplete(false);
     setCurrentGroupIndex(0);
@@ -66,19 +71,43 @@ export default function GroupRandom({ namesText, setNamesText }) {
   };
 
   const handleStartSort = () => {
+    if (isSpinning) return;
+
+    if (inputType === 'numbers') {
+      if (!Number.isFinite(min) || !Number.isFinite(max)) {
+        alert("Please enter valid From and To numbers.");
+        return;
+      }
+      if (min > max) {
+        alert("From number must be less than or equal to To number.");
+        return;
+      }
+      if (max - min + 1 > MAX_NUMBER_RANGE) {
+        alert(`Number range cannot exceed ${MAX_NUMBER_RANGE.toLocaleString()} items.`);
+        return;
+      }
+    }
+
     const items = getItems();
     
     if (items.length === 0) {
       alert("Please provide some names to group.");
       return;
     }
-    if (inputType === 'numbers' && min > max) {
-      alert("From number must be less than or equal to To number.");
-      return;
-    }
-    if (isNaN(groupSize) || groupSize < 1) {
-      alert("Group size must be a valid number of at least 1.");
-      return;
+
+    let numberOfGroups = 1;
+    if (groupMode === 'count') {
+      if (!Number.isFinite(groupCount) || groupCount < 1) {
+        alert("Number of groups must be a valid number of at least 1.");
+        return;
+      }
+      numberOfGroups = Math.min(Math.floor(groupCount), items.length);
+    } else {
+      if (!Number.isFinite(groupSize) || groupSize < 1) {
+        alert("Group size must be a valid number of at least 1.");
+        return;
+      }
+      numberOfGroups = Math.max(1, Math.ceil(items.length / Math.floor(groupSize)));
     }
 
     setIsSpinning(true);
@@ -87,7 +116,7 @@ export default function GroupRandom({ namesText, setNamesText }) {
     setMaxRevealedIndex(0);
     setGroups([]);
 
-    // Calculate Groups in background
+    // Calculate Groups in background (Fisher-Yates shuffle + balanced round-robin)
     let arr = [...items];
 
     for (let i = arr.length - 1; i > 0; i--) {
@@ -95,23 +124,9 @@ export default function GroupRandom({ namesText, setNamesText }) {
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
 
-    const totalStudents = arr.length;
-    const numberOfGroups = Math.floor(totalStudents / groupSize) || 1;
     const generatedGroups = Array.from({ length: numberOfGroups }, () => []);
-    
-    let studentIndex = 0;
-    for (let i = 0; i < numberOfGroups; i++) {
-      for (let j = 0; j < groupSize; j++) {
-        if (studentIndex < totalStudents) {
-          generatedGroups[i].push(arr[studentIndex++]);
-        }
-      }
-    }
-
-    let groupIndex = 0;
-    while (studentIndex < totalStudents) {
-      generatedGroups[groupIndex].push(arr[studentIndex++]);
-      groupIndex = (groupIndex + 1) % numberOfGroups;
+    for (let i = 0; i < arr.length; i++) {
+      generatedGroups[i % numberOfGroups].push(arr[i]);
     }
 
     runSpinAnimation(10000, () => {
@@ -141,6 +156,7 @@ export default function GroupRandom({ namesText, setNamesText }) {
   };
 
   const handleNext = () => {
+    if (isSpinning) return;
     if (currentGroupIndex < groups.length - 1) {
       if (currentGroupIndex === maxRevealedIndex) {
         // Unlocking a new group, run mini spin
@@ -168,6 +184,7 @@ export default function GroupRandom({ namesText, setNamesText }) {
   };
 
   const handleReset = () => {
+    clearInterval(intervalRef.current);
     setGroups([]);
     setIsComplete(false);
     setCurrentGroupIndex(0);
@@ -223,10 +240,34 @@ export default function GroupRandom({ namesText, setNamesText }) {
           </div>
         )}
 
-        <div className="input-group">
-          <label>People per Group</label>
-          <input type="number" value={groupSize} onChange={e => setGroupSize(Number(e.target.value))} />
+        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem', marginTop: '0.5rem', background: 'rgba(0,0,0,0.4)', borderRadius: '8px', padding: '4px' }}>
+          <button
+            style={{ flex: 1, background: groupMode === 'size' ? 'rgba(212, 175, 55, 0.2)' : 'transparent', border: 'none', color: groupMode === 'size' ? 'var(--gold-light)' : 'var(--text-muted)', padding: '0.45rem 0.25rem', borderRadius: '4px', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem', transition: 'all 0.2s' }}
+            onClick={() => setGroupMode('size')}
+            disabled={isSpinning}
+          >
+            People / Group
+          </button>
+          <button
+            style={{ flex: 1, background: groupMode === 'count' ? 'rgba(212, 175, 55, 0.2)' : 'transparent', border: 'none', color: groupMode === 'count' ? 'var(--gold-light)' : 'var(--text-muted)', padding: '0.45rem 0.25rem', borderRadius: '4px', cursor: 'pointer', fontWeight: 600, fontSize: '0.78rem', transition: 'all 0.2s' }}
+            onClick={() => setGroupMode('count')}
+            disabled={isSpinning}
+          >
+            No. of Groups
+          </button>
         </div>
+
+        {groupMode === 'count' ? (
+          <div className="input-group">
+            <label>Number of Groups</label>
+            <input type="number" min="1" value={groupCount} onChange={e => setGroupCount(Number(e.target.value))} disabled={isSpinning} />
+          </div>
+        ) : (
+          <div className="input-group">
+            <label>People per Group</label>
+            <input type="number" min="1" value={groupSize} onChange={e => setGroupSize(Number(e.target.value))} disabled={isSpinning} />
+          </div>
+        )}
         
         {isComplete && (
           <button className="btn-secondary" onClick={handleReset}>Reset Groups</button>

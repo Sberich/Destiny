@@ -14,32 +14,55 @@ export default function App() {
 
   // Global State for Classes
   const [classes, setClasses] = useState(() => {
-    const saved = localStorage.getItem('destiny_classes');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        console.error("Failed to parse classes", e);
+    try {
+      const saved = localStorage.getItem('destiny_classes');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length > 0 &&
+          parsed.every(c => c && typeof c.id !== 'undefined' && typeof c.name === 'string' && typeof c.namesText === 'string')
+        ) {
+          return parsed;
+        }
       }
+      // Migration: If no valid classes exist, convert old savedNames to a default class
+      const oldNames = localStorage.getItem('savedNames') || '';
+      return [{ id: 1, name: 'Default Class', namesText: oldNames }];
+    } catch (e) {
+      console.error("Failed to parse classes", e);
+      return [{ id: 1, name: 'Default Class', namesText: '' }];
     }
-    // Migration: If no classes exist, convert old savedNames to a default class
-    const oldNames = localStorage.getItem('savedNames') || '';
-    return [{ id: 1, name: 'Default Class', namesText: oldNames }];
   });
 
   const [activeClassId, setActiveClassId] = useState(() => {
-    const saved = localStorage.getItem('destiny_active_class_id');
-    if (saved) return Number(saved);
+    try {
+      const saved = localStorage.getItem('destiny_active_class_id');
+      if (saved !== null) {
+        const parsedId = Number(saved);
+        if (Number.isFinite(parsedId)) return parsedId;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
     return 1;
   });
 
   // Save to localStorage whenever classes or activeClassId changes
   useEffect(() => {
-    localStorage.setItem('destiny_classes', JSON.stringify(classes));
+    try {
+      localStorage.setItem('destiny_classes', JSON.stringify(classes));
+    } catch {
+      // Ignore quota / privacy-mode errors
+    }
   }, [classes]);
 
   useEffect(() => {
-    localStorage.setItem('destiny_active_class_id', activeClassId.toString());
+    try {
+      localStorage.setItem('destiny_active_class_id', activeClassId.toString());
+    } catch {
+      // Ignore quota / privacy-mode errors
+    }
   }, [activeClassId]);
 
   // Derived state for the currently active class

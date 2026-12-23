@@ -1,17 +1,26 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import Sidebar from './Sidebar';
+
+const MAX_WHEEL_ITEMS = 500;
 
 export default function SpinningWheel({ namesText, setNamesText }) {
   const [inputType, setInputType] = useState('names');
   const [min, setMin] = useState(1);
   const [max, setMax] = useState(10);
+  const [excludedNumbers, setExcludedNumbers] = useState([]);
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [winner, setWinner] = useState(null);
   const [wheelTheme, setWheelTheme] = useState('luxury');
+  const spinTimeoutRef = useRef(null);
 
   // Sync namesText to localStorage removed (managed centrally now)
+
+  // Clear pending spin timeout on unmount
+  useEffect(() => {
+    return () => clearTimeout(spinTimeoutRef.current);
+  }, []);
 
   // Handle Pastel Mode body class
   useEffect(() => {
@@ -23,24 +32,26 @@ export default function SpinningWheel({ namesText, setNamesText }) {
     return () => document.body.classList.remove('pastel-mode');
   }, [wheelTheme]);
 
-  const getItems = () => {
+  const numberRangeError = useMemo(() => {
+    if (inputType !== 'numbers') return null;
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return 'INVALID RANGE';
+    if (min > max) return 'FROM MUST BE ≤ TO';
+    if (max - min + 1 > MAX_WHEEL_ITEMS) return `MAX ${MAX_WHEEL_ITEMS} SLICES`;
+    return null;
+  }, [inputType, min, max]);
+
+  const items = useMemo(() => {
     if (inputType === 'names') {
       return namesText.split('\n').map(n => n.trim()).filter(n => n);
     }
+    if (numberRangeError) return [];
+    const excludedSet = new Set(excludedNumbers);
     const arr = [];
-    for (let i = min; i <= max; i++) arr.push(i);
-    return arr;
-  };
-  
-  // Memoize shuffled items so they don't jump around on every tick of the spin animation
-  const items = useMemo(() => {
-    const arr = getItems();
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+    for (let i = min; i <= max; i++) {
+      if (!excludedSet.has(i)) arr.push(i);
     }
     return arr;
-  }, [namesText, inputType, min, max]);
+  }, [namesText, inputType, min, max, excludedNumbers, numberRangeError]);
   
   const fireConfetti = () => {
     const duration = 4000;
@@ -88,7 +99,7 @@ export default function SpinningWheel({ namesText, setNamesText }) {
     
     setRotation(finalRotation);
     
-    setTimeout(() => {
+    spinTimeoutRef.current = setTimeout(() => {
       setIsSpinning(false);
       setWinner(items[winningIndex]);
       fireConfetti();
@@ -119,19 +130,18 @@ export default function SpinningWheel({ namesText, setNamesText }) {
   const pastelColors = ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff', '#e8c9ff'];
 
   const handleRemoveWinner = () => {
-    let currentItems = getItems();
+    if (inputType === 'numbers') {
+      setExcludedNumbers(prev => (prev.includes(winner) ? prev : [...prev, winner]));
+      setWinner(null);
+      return;
+    }
+
+    const currentItems = namesText.split('\n').map(n => n.trim()).filter(n => n);
     const indexToRemove = currentItems.indexOf(winner);
-    
     if (indexToRemove !== -1) {
       currentItems.splice(indexToRemove, 1);
     }
-    
     setNamesText(currentItems.join('\n'));
-    
-    if (inputType === 'numbers') {
-      setInputType('names');
-    }
-    
     setWinner(null);
   };
 
@@ -177,28 +187,40 @@ export default function SpinningWheel({ namesText, setNamesText }) {
         </div>
 
         {inputType === 'numbers' ? (
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <div className="input-group" style={{ flex: 1 }}>
-              <label>From</label>
-              <input 
-                type="number" 
-                value={min} 
-                onChange={e => setMin(Number(e.target.value))}
-                className="number-input"
-                disabled={isSpinning}
-              />
+          <>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="input-group" style={{ flex: 1 }}>
+                <label>From</label>
+                <input 
+                  type="number" 
+                  value={min} 
+                  onChange={e => { setMin(Number(e.target.value)); setExcludedNumbers([]); }}
+                  className="number-input"
+                  disabled={isSpinning}
+                />
+              </div>
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <label>To</label>
+                <input 
+                  type="number" 
+                  value={max} 
+                  onChange={e => { setMax(Number(e.target.value)); setExcludedNumbers([]); }}
+                  className="number-input"
+                  disabled={isSpinning}
+                />
+              </div>
             </div>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-              <label>To</label>
-              <input 
-                type="number" 
-                value={max} 
-                onChange={e => setMax(Number(e.target.value))}
-                className="number-input"
+            {excludedNumbers.length > 0 && (
+              <button
+                className="btn-secondary"
+                style={{ marginTop: '0.75rem', width: '100%' }}
+                onClick={() => setExcludedNumbers([])}
                 disabled={isSpinning}
-              />
-            </div>
-          </div>
+              >
+                Reset Removed Numbers ({excludedNumbers.length})
+              </button>
+            )}
+          </>
         ) : (
           <div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
@@ -222,7 +244,9 @@ export default function SpinningWheel({ namesText, setNamesText }) {
       
       <main className="stage" style={{ overflow: 'hidden' }}>
         
-        {items.length < 2 ? (
+        {numberRangeError ? (
+          <div className="cool-hint">{numberRangeError}</div>
+        ) : items.length < 2 ? (
           <div className="cool-hint">SETUP AT LEAST 2 ITEMS</div>
         ) : (
           <div className={`wheel-container ${wheelTheme === 'pastel' ? 'theme-pastel' : ''}`} onClick={handleSpin} style={{ 
