@@ -4,11 +4,21 @@ import Sidebar from './Sidebar';
 
 const MAX_WHEEL_ITEMS = 500;
 
+const shuffleArray = (arr) => {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
 export default function SpinningWheel({ namesText, setNamesText }) {
   const [inputType, setInputType] = useState('names');
   const [min, setMin] = useState(1);
   const [max, setMax] = useState(10);
   const [excludedNumbers, setExcludedNumbers] = useState([]);
+  const [shuffledNumbers, setShuffledNumbers] = useState([]);
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [winner, setWinner] = useState(null);
@@ -40,18 +50,36 @@ export default function SpinningWheel({ namesText, setNamesText }) {
     return null;
   }, [inputType, min, max]);
 
+  useEffect(() => {
+    if (inputType !== 'numbers' || numberRangeError) {
+      setShuffledNumbers([]);
+      return;
+    }
+    const arr = [];
+    for (let i = min; i <= max; i++) {
+      arr.push(i);
+    }
+    setShuffledNumbers(shuffleArray(arr));
+  }, [inputType, min, max, numberRangeError]);
+
   const items = useMemo(() => {
     if (inputType === 'names') {
       return namesText.split('\n').map(n => n.trim()).filter(n => n);
     }
     if (numberRangeError) return [];
     const excludedSet = new Set(excludedNumbers);
-    const arr = [];
-    for (let i = min; i <= max; i++) {
-      if (!excludedSet.has(i)) arr.push(i);
+    return shuffledNumbers.filter(n => !excludedSet.has(n));
+  }, [namesText, inputType, numberRangeError, excludedNumbers, shuffledNumbers]);
+
+  const handleShuffleItems = () => {
+    if (isSpinning || items.length < 2) return;
+    if (inputType === 'numbers') {
+      setShuffledNumbers(prev => shuffleArray(prev));
+    } else {
+      const list = namesText.split('\n').map(n => n.trim()).filter(n => n);
+      setNamesText(shuffleArray(list).join('\n'));
     }
-    return arr;
-  }, [namesText, inputType, min, max, excludedNumbers, numberRangeError]);
+  };
   
   const fireConfetti = () => {
     const duration = 4000;
@@ -199,7 +227,7 @@ export default function SpinningWheel({ namesText, setNamesText }) {
                   disabled={isSpinning}
                 />
               </div>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <div className="input-group" style={{ flex: 1 }}>
                 <label>To</label>
                 <input 
                   type="number" 
@@ -210,6 +238,14 @@ export default function SpinningWheel({ namesText, setNamesText }) {
                 />
               </div>
             </div>
+            <button
+              className="btn-secondary"
+              style={{ marginTop: '0.75rem', width: '100%' }}
+              onClick={handleShuffleItems}
+              disabled={isSpinning || items.length < 2}
+            >
+              🔀 Shuffle Wheel
+            </button>
             {excludedNumbers.length > 0 && (
               <button
                 className="btn-secondary"
@@ -238,6 +274,14 @@ export default function SpinningWheel({ namesText, setNamesText }) {
               disabled={isSpinning}
               style={{ width: '100%', height: '200px', background: 'rgba(0, 0, 0, 0.4)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--gold-light)', padding: '0.5rem 0.8rem', borderRadius: '8px', outline: 'none', resize: 'none', fontFamily: 'inherit' }}
             />
+            <button
+              className="btn-secondary"
+              style={{ marginTop: '0.25rem', width: '100%' }}
+              onClick={handleShuffleItems}
+              disabled={isSpinning || items.length < 2}
+            >
+              🔀 Shuffle Wheel
+            </button>
           </div>
         )}
       </Sidebar>
