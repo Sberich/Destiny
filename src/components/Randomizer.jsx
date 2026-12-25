@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import Sidebar from './Sidebar';
+import { primeAudio, playApplause } from '../utils/sound';
 
 const MAX_NUMBER_RANGE = 10000;
 
@@ -102,6 +103,7 @@ export default function Randomizer({ namesText, setNamesText }) {
 
     setIsSpinning(true);
     setIsFinal(false);
+    primeAudio();
 
     const spinDuration = 5000;
     const startTime = Date.now();
@@ -120,6 +122,7 @@ export default function Randomizer({ namesText, setNamesText }) {
           setUsedNumbers(prev => [...prev, finalItem]);
         }
         fireConfetti();
+        playApplause();
       }
     }, 50);
   };

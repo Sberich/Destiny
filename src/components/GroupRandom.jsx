@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import Sidebar from './Sidebar';
+import { primeAudio, playApplause } from '../utils/sound';
 
 const MAX_NUMBER_RANGE = 10000;
 
@@ -160,12 +161,14 @@ export default function GroupRandom({ namesText, setNamesText }) {
     if (currentGroupIndex < groups.length - 1) {
       if (currentGroupIndex === maxRevealedIndex) {
         // Unlocking a new group, run mini spin
+        primeAudio();
         runSpinAnimation(3000, () => {
           const nextIdx = currentGroupIndex + 1;
           setMaxRevealedIndex(nextIdx);
           setCurrentGroupIndex(nextIdx);
           if (nextIdx === groups.length - 1) {
             fireConfetti();
+            playApplause();
           } else {
             fireSmallConfetti();
           }

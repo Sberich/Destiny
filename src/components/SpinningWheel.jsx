@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import Sidebar from './Sidebar';
+import { primeAudio, playApplause } from '../utils/sound';
 
 const MAX_WHEEL_ITEMS = 500;
 
@@ -105,6 +106,7 @@ export default function SpinningWheel({ namesText, setNamesText }) {
     
     setIsSpinning(true);
     setWinner(null);
+    primeAudio();
     
     const winningIndex = Math.floor(Math.random() * items.length);
     const sliceAngle = 360 / items.length;
@@ -131,6 +133,7 @@ export default function SpinningWheel({ namesText, setNamesText }) {
       setIsSpinning(false);
       setWinner(items[winningIndex]);
       fireConfetti();
+      playApplause();
     }, 8000); // 8 seconds of suspense!
   };
   
