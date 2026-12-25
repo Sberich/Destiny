@@ -23,7 +23,7 @@ function getNoiseBuffer(ctx) {
   const length = ctx.sampleRate * 1.5;
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   const data = buffer.getChannelData(0);
-  // Blend white noise with slightly warm pink-ish filter for fuller crowd tone
+  // Blend white noise with slightly warm pink-ish filter for natural hand-clap tone
   let b0 = 0;
   let b1 = 0;
   let b2 = 0;
@@ -51,10 +51,11 @@ export function primeAudio() {
 }
 
 /**
- * Plays a loud, layered crowd applause effect synthesized with Web Audio API.
- * Uses DynamicsCompressorNode for high perceived volume without clipping.
+ * Plays a long, loud, crisp applause focused on distinct overlapping hand claps
+ * (matching the clean tail-end clap character throughout the whole duration)
+ * without a heavy static noise wash.
  */
-export function playApplause(duration = 3.5) {
+export function playApplause(duration = 8.0) {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -66,59 +67,56 @@ export function playApplause(duration = 3.5) {
     masterGain.gain.setValueAtTime(1.0, now);
 
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-18, now);
+    compressor.threshold.setValueAtTime(-16, now);
     compressor.knee.setValueAtTime(6, now);
-    compressor.ratio.setValueAtTime(10, now);
-    compressor.attack.setValueAtTime(0.003, now);
-    compressor.release.setValueAtTime(0.12, now);
+    compressor.ratio.setValueAtTime(8, now);
+    compressor.attack.setValueAtTime(0.002, now);
+    compressor.release.setValueAtTime(0.1, now);
 
     const makeupGain = ctx.createGain();
-    makeupGain.gain.setValueAtTime(2.0, now);
+    makeupGain.gain.setValueAtTime(2.2, now);
 
     masterGain.connect(compressor);
     compressor.connect(makeupGain);
     makeupGain.connect(ctx.destination);
 
-    // Layer 1: Thick crowd ambience bed so the applause feels loud and full
-    const bedSource = ctx.createBufferSource();
-    bedSource.buffer = noiseBuffer;
-    bedSource.loop = true;
+    // Very light natural room body only (no loud roaring static wash)
+    const roomSource = ctx.createBufferSource();
+    roomSource.buffer = noiseBuffer;
+    roomSource.loop = true;
 
-    const bedFilter = ctx.createBiquadFilter();
-    bedFilter.type = 'bandpass';
-    bedFilter.frequency.setValueAtTime(1150, now);
-    bedFilter.Q.setValueAtTime(0.55, now);
+    const roomFilter = ctx.createBiquadFilter();
+    roomFilter.type = 'bandpass';
+    roomFilter.frequency.setValueAtTime(1250, now);
+    roomFilter.Q.setValueAtTime(0.9, now);
 
-    const bedGain = ctx.createGain();
-    bedGain.gain.setValueAtTime(0.0001, now);
-    bedGain.gain.linearRampToValueAtTime(0.55, now + 0.18);
-    bedGain.gain.setValueAtTime(0.58, now + Math.max(0.3, duration * 0.62));
-    bedGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    const roomGain = ctx.createGain();
+    roomGain.gain.setValueAtTime(0.0001, now);
+    roomGain.gain.linearRampToValueAtTime(0.05, now + 0.12);
+    roomGain.gain.setValueAtTime(0.05, now + Math.max(0.4, duration - 1.0));
+    roomGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    bedSource.connect(bedFilter);
-    bedFilter.connect(bedGain);
-    bedGain.connect(masterGain);
-    bedSource.start(now);
-    bedSource.stop(now + duration + 0.05);
+    roomSource.connect(roomFilter);
+    roomFilter.connect(roomGain);
+    roomGain.connect(masterGain);
+    roomSource.start(now);
+    roomSource.stop(now + duration + 0.05);
 
-    // Layer 2: Punchy individual hand claps spread across the stereo field
-    const clapCount = Math.max(24, Math.floor(duration * 22));
+    // Distinct, crisp overlapping hand claps across the entire extended duration
+    const clapCount = Math.max(40, Math.floor(duration * 14));
     const supportsPanner = typeof ctx.createStereoPanner === 'function';
 
     for (let i = 0; i < clapCount; i++) {
-      // Skew timing so the clap peaks thickly in the first 70% then tapers off
       const progress = i / clapCount;
-      const jitter = (Math.random() - 0.5) * 0.09;
-      const offset = Math.max(0, Math.min(duration - 0.12, progress * duration * 0.92 + jitter));
+      const jitter = (Math.random() - 0.5) * 0.12;
+      const offset = Math.max(0, Math.min(duration - 0.15, progress * (duration - 0.2) + jitter));
       const startTime = now + offset;
-      const clapLength = 0.055 + Math.random() * 0.065;
+      const clapLength = 0.045 + Math.random() * 0.05;
 
-      // Intensity envelope: quick swell, loud sustain, natural tail
+      // Stay strong and clear almost all the way through, fading smoothly only at the very end
       let intensity = 1.0;
-      if (offset < 0.25) {
-        intensity = 0.45 + (offset / 0.25) * 0.55;
-      } else if (offset > duration * 0.68) {
-        intensity = Math.max(0.2, 1.0 - (offset - duration * 0.68) / (duration * 0.34));
+      if (offset > duration - 1.2) {
+        intensity = Math.max(0.25, (duration - offset) / 1.2);
       }
 
       const source = ctx.createBufferSource();
@@ -127,13 +125,13 @@ export function playApplause(duration = 3.5) {
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(850 + Math.random() * 2250, startTime);
-      filter.Q.setValueAtTime(1.1 + Math.random() * 2.1, startTime);
+      filter.frequency.setValueAtTime(950 + Math.random() * 1950, startTime);
+      filter.Q.setValueAtTime(1.5 + Math.random() * 2.2, startTime);
 
       const gain = ctx.createGain();
-      const peak = (0.55 + Math.random() * 0.45) * intensity;
+      const peak = (0.65 + Math.random() * 0.45) * intensity;
       gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(peak, startTime + 0.003);
+      gain.gain.linearRampToValueAtTime(peak, startTime + 0.002);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + clapLength);
 
       source.connect(filter);
@@ -141,7 +139,7 @@ export function playApplause(duration = 3.5) {
 
       if (supportsPanner) {
         const panner = ctx.createStereoPanner();
-        panner.pan.setValueAtTime(Math.random() * 1.7 - 0.85, startTime);
+        panner.pan.setValueAtTime(Math.random() * 1.6 - 0.8, startTime);
         gain.connect(panner);
         panner.connect(masterGain);
       } else {
@@ -153,7 +151,7 @@ export function playApplause(duration = 3.5) {
     }
 
     // Disconnect master nodes after playback finishes to avoid memory buildup
-    bedSource.onended = () => {
+    roomSource.onended = () => {
       try {
         masterGain.disconnect();
         compressor.disconnect();
